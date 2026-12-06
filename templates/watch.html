@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ stream.get('match_title', 'البث المباشر') }} - هزازي سبورت</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 16px;
+            background: #0e1019;
+            color: #fff;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .watch-wrap {
+            max-width: 960px;
+            margin: 0 auto;
+            background: #151825;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .watch-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .live-badge {
+            background: rgba(255, 49, 49, 0.15);
+            color: #ff4d4d;
+            border: 1px solid #ff4d4d;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .countdown {
+            font-size: 13px;
+            color: #39dbbf;
+            font-weight: 700;
+        }
+        .player-box {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #0a0c12;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .player-box iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .ended-msg {
+            color: #9ba3b4;
+            font-size: 18px;
+            font-weight: 700;
+            text-align: center;
+            padding: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="watch-wrap">
+        <div class="watch-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+                {% if active %}
+                <span class="live-badge" id="liveBadge">مباشر الآن</span>
+                {% endif %}
+                <h1 style="margin:0;font-size:18px;">{{ stream.get('match_title', 'البث المباشر') }}</h1>
+            </div>
+            {% if active %}
+            <span class="countdown" id="countdownTimer">--:--:--</span>
+            {% endif %}
+        </div>
+
+        <div class="player-box" id="playerBox">
+            {% if active and stream.get('stream_url') %}
+            <iframe id="streamFrame" src="{{ stream.get('stream_url') }}" allowfullscreen></iframe>
+            {% else %}
+            <div class="ended-msg">انتهى البث المباشر أو غير متاح حالياً</div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if active %}
+    <script>
+        (function () {
+            const expiresAt = {{ expires_at | int }};
+            const timerEl = document.getElementById('countdownTimer');
+            const playerBox = document.getElementById('playerBox');
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function tick() {
+                const now = Math.floor(Date.now() / 1000);
+                const diff = expiresAt - now;
+                if (diff <= 0) {
+                    const frame = document.getElementById('streamFrame');
+                    if (frame) {
+                        frame.src = 'about:blank';
+                        frame.remove();
+                    }
+                    const badge = document.getElementById('liveBadge');
+                    if (badge) badge.remove();
+                    if (timerEl) timerEl.textContent = '00:00:00';
+                    if (playerBox) {
+                        playerBox.innerHTML = '<div class="ended-msg">انتهى البث المباشر</div>';
+                    }
+                    clearInterval(interval);
+                    return;
+                }
+                const h = Math.floor(diff / 3600);
+                const m = Math.floor((diff % 3600) / 60);
+                const s = diff % 60;
+                if (timerEl) timerEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+            }
+
+            tick();
+            const interval = setInterval(tick, 1000);
+        })();
+    </script>
+    {% endif %}
+</body>
+</html>
