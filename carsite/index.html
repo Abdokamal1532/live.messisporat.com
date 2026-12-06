@@ -1,0 +1,16 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/">
+<title>سيارات — اعثر على سيارتك المناسبة</title><meta name="description" content="تصفح أفضل السيارات مع المواصفات والأسعار والتفاصيل الكاملة.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap"><link rel="stylesheet" href="css/style.css"></head>
+<body><div id="app"></div>
+<script src="js/cars.js"></script><script src="js/site.js"></script><script src="js/ads.js"></script><script src="js/live.js"></script>
+<script>
+shell(`<section class="hero" style="border-radius:10px;padding:46px 28px"><h1>سيارتك القادمة تبدأ من هنا</h1><p>تصفح ${CARS.length} سيارات بالمواصفات الكاملة، واعرف قدرة تحمل كل سيارة قبل أن تقرر.</p><a class="btn" href="#cars">شاهد السيارات</a></section>
+<div id="live"></div>
+<h2 class="sec" id="cars">السيارات المتاحة</h2><div class="grid">${CARS.slice(0,4).map(card).join("")}</div>${ad("infeed")}
+<div class="grid" style="margin-top:18px">${CARS.slice(4,8).map(card).join("")}</div>${ad("infeed")}
+<div class="grid" style="margin-top:18px">${CARS.slice(8).map(card).join("")}</div>
+<p style="margin-top:14px"><a class="btn" href="cars.html">كل السيارات</a></p><h2 class="sec" id="about">من نحن</h2><div class="box"><p>نقدم لك معلومات واضحة وصادقة عن السيارات: المواصفات، الاستهلاك، وما الذي تتحمله كل سيارة في الاستخدام الفعلي. هدفنا أن تختار سيارتك وأنت مطمئن.</p></div>
+<h2 class="sec" id="contact">اتصل بنا</h2><div class="two"><div class="box"><p>الهاتف: ${SITE.phone}</p><p>البريد: ${SITE.mail}</p></div>
+<div class="box"><input placeholder="الاسم"><input placeholder="البريد أو الهاتف"><textarea rows="3" placeholder="رسالتك"></textarea><button class="btn">إرسال</button></div></div>`);
+initAds();initLive();
+</script></body></html>

@@ -3,22 +3,75 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ stream.get('match_title', 'البث المباشر') }} - هزازي سبورت</title>
+    <title>{{ stream.get('match_title', 'البث المباشر') }} - سيارات لايف</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap">
     <style>
+        :root {
+            --bg: #0b0f17;
+            --card: #131926;
+            --line: rgba(255, 255, 255, 0.09);
+            --amb: #f59e0b;
+            --acc: #14b8a6;
+            --mut: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; }
         body {
-            margin: 0;
-            padding: 16px;
-            background: #0e1019;
+            background: var(--bg);
             color: #fff;
-            font-family: system-ui, -apple-system, sans-serif;
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            line-height: 1.7;
+            padding-bottom: 72px;
+        }
+        a { color: inherit; text-decoration: none; }
+        .top-bar {
+            background: rgba(19, 25, 38, 0.95);
+            border-bottom: 1px solid var(--line);
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            backdrop-filter: blur(8px);
+        }
+        .brand { font-weight: 800; font-size: 1.25rem; }
+        .brand b { color: var(--amb); }
+        .back-btn {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+        .back-btn:hover { background: var(--amb); color: #0b0f17; }
+        .page-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 14px 16px;
+        }
+        @media (min-width: 1280px) {
+            .page-layout {
+                grid-template-columns: 170px minmax(0, 960px) 170px;
+                max-width: 1420px;
+                justify-content: center;
+            }
+        }
+        .rail { display: none; }
+        @media (min-width: 1280px) {
+            .rail { display: block; }
+            .rail-sticky { position: sticky; top: 74px; display: grid; gap: 16px; }
         }
         .watch-wrap {
-            max-width: 960px;
-            margin: 0 auto;
-            background: #151825;
-            border-radius: 12px;
+            background: var(--card);
+            border-radius: 14px;
             padding: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--line);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
         }
         .watch-header {
             display: flex;
@@ -29,71 +82,245 @@
             margin-bottom: 14px;
         }
         .live-badge {
-            background: rgba(255, 49, 49, 0.15);
-            color: #ff4d4d;
-            border: 1px solid #ff4d4d;
+            background: rgba(239, 68, 68, 0.16);
+            color: #f87171;
+            border: 1px solid #ef4444;
             padding: 4px 12px;
             border-radius: 999px;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 800;
         }
         .countdown {
-            font-size: 13px;
-            color: #39dbbf;
-            font-weight: 700;
+            font-size: 14px;
+            color: var(--acc);
+            font-weight: 800;
+            background: rgba(20, 184, 166, 0.12);
+            padding: 4px 12px;
+            border-radius: 8px;
         }
         .player-box {
             width: 100%;
             aspect-ratio: 16 / 9;
-            background: #0a0c12;
-            border-radius: 10px;
+            background: #06080d;
+            border-radius: 12px;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        .player-box iframe {
-            width: 100%;
-            height: 100%;
-            border: 0;
-        }
+        .player-box iframe { width: 100%; height: 100%; border: 0; display: block; }
         .ended-msg {
-            color: #9ba3b4;
+            color: var(--mut);
             font-size: 18px;
             font-weight: 700;
             text-align: center;
-            padding: 24px;
+            padding: 28px;
         }
+        .ended-btn {
+            display: inline-block;
+            margin-top: 14px;
+            background: var(--amb);
+            color: #0b0f17;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 800;
+        }
+        /* Professional Ad Containers */
+        .ad-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 8px;
+            margin: 14px auto;
+            text-align: center;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        .ad-lbl { display: block; font-size: 10px; color: var(--mut); margin-bottom: 4px; }
+        .ad { display: flex; justify-content: center; align-items: center; min-height: 50px; overflow: hidden; margin: 0 auto; max-width: 100%; }
+        .ad-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+        .ad-row .ad-box { margin: 0; width: 100%; }
+        .ad-anchor {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 60;
+            background: rgba(11, 15, 23, 0.95);
+            border-top: 1px solid var(--line);
+            padding: 6px 36px 6px 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .ad-close {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border: 0;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        /* When embedded inside carsite iframe */
+        .in-embed body { padding-bottom: 8px; }
+        .in-embed .top-bar, .in-embed .rail, .in-embed .ad-anchor { display: none !important; }
+        .in-embed .page-layout { grid-template-columns: 1fr; padding: 8px; }
     </style>
+    <script>
+        if (window.self !== window.top) {
+            document.documentElement.classList.add('in-embed');
+        }
+    </script>
 </head>
 <body>
-    <div class="watch-wrap">
-        <div class="watch-header">
-            <div style="display:flex;align-items:center;gap:10px;">
-                {% if active %}
-                <span class="live-badge" id="liveBadge">مباشر الآن</span>
-                {% endif %}
-                <h1 style="margin:0;font-size:18px;">{{ stream.get('match_title', 'البث المباشر') }}</h1>
-            </div>
-            {% if active %}
-            <span class="countdown" id="countdownTimer">--:--:--</span>
-            {% endif %}
-        </div>
+    <header class="top-bar">
+        <a class="brand" href="/">سيارات<b>.</b></a>
+        <a class="back-btn" href="/">الرئيسية</a>
+    </header>
 
-        <div class="player-box" id="playerBox">
-            {% if active and stream.get('stream_url') %}
-            <iframe id="streamFrame" src="{{ stream.get('stream_url') }}" allowfullscreen></iframe>
-            {% else %}
-            <div class="ended-msg">انتهى البث المباشر أو غير متاح حالياً</div>
-            {% endif %}
-        </div>
+    <div style="max-width:1120px;margin:0 auto;padding:0 16px;">
+        <div class="ad-box"><span class="ad-lbl">إعلان</span><div class="ad" data-pos="top"></div></div>
     </div>
+
+    <div class="page-layout">
+        <aside class="rail"><div class="rail-sticky">
+            <div class="ad-box"><span class="ad-lbl">إعلان</span><div class="ad" data-pos="side"></div></div>
+            <div class="ad-box"><span class="ad-lbl">إعلان</span><div class="ad" data-pos="side"></div></div>
+        </div></aside>
+
+        <main>
+            <div class="watch-wrap">
+                <div class="watch-header">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        {% if active %}
+                        <span class="live-badge" id="liveBadge">● مباشر الآن</span>
+                        {% endif %}
+                        <h1 style="margin:0;font-size:18px;font-weight:800;">{{ stream.get('match_title', 'البث المباشر') }}</h1>
+                    </div>
+                    {% if active %}
+                    <span class="countdown" id="countdownTimer" data-expires="{{ expires_at | int }}">--:--:--</span>
+                    {% endif %}
+                </div>
+
+                <div class="player-box" id="playerBox">
+                    {% if active and stream.get('stream_url') %}
+                    <iframe id="streamFrame" src="{{ stream.get('stream_url') }}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                    {% else %}
+                    <div class="ended-msg">
+                        <div>انتهى البث المباشر أو غير متاح حالياً</div>
+                        <a class="ended-btn" href="/">تصفح الموقع الرئيسي</a>
+                        {% if debug_error %}
+                        <div style="margin-top:12px;font-size:12px;color:#ff8a8a;direction:ltr;word-break:break-all;">{{ debug_error }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="ad-box"><span class="ad-lbl">إعلان</span><div class="ad" data-pos="infeed"></div></div>
+
+            <div class="ad-row">
+                {% for i in range(2) %}
+                <div class="ad-box"><span class="ad-lbl">إعلان</span><div class="ad" data-pos="bottom"></div></div>
+                {% endfor %}
+            </div>
+        </main>
+
+        <aside class="rail"><div class="rail-sticky">
+            <div class="ad-box"><span class="ad-lbl">إعلان</span><div class="ad" data-pos="side"></div></div>
+            <div class="ad-box"><span class="ad-lbl">إعلان</span><div class="ad" data-pos="side"></div></div>
+        </div></aside>
+    </div>
+
+    <div class="ad-anchor" id="watchAnchor">
+        <button class="ad-close" type="button" aria-label="إغلاق الإعلان" onclick="document.getElementById('watchAnchor').remove()">×</button>
+        <div class="ad" data-pos="anchor"></div>
+    </div>
+
+    <script async crossorigin="anonymous" src="https://securepubads.g.doubleclick.net/tag/js/gpt.js"></script>
+    <script>
+        var NET = "/23212078890/";
+        var AD_UNIT = NET + "live_top_banner";
+        var U = {
+            top:    { p: AD_UNIT, s: [[970, 90], [728, 90], [320, 100], [320, 50]] },
+            infeed: { p: AD_UNIT, s: [[728, 90], [336, 280], [300, 250], [320, 100]] },
+            side:   { p: AD_UNIT, s: [[160, 600], [120, 600]] },
+            bottom: { p: AD_UNIT, s: [[336, 280], [300, 250], [320, 100]] },
+            anchor: { p: AD_UNIT, s: [[728, 90], [320, 50]] }
+        };
+        window.googletag = window.googletag || { cmd: [] };
+        googletag.cmd.push(function () {
+            var pubads = googletag.pubads();
+            var mapTop = googletag.sizeMapping().addSize([1024, 0], [[970, 90], [728, 90]]).addSize([768, 0], [[728, 90]]).addSize([0, 0], [[320, 100], [320, 50]]).build();
+            var mapInfeed = googletag.sizeMapping().addSize([900, 0], [[728, 90], [336, 280], [300, 250]]).addSize([0, 0], [[336, 280], [300, 250], [320, 100]]).build();
+            var mapSide = googletag.sizeMapping().addSize([1280, 0], [[160, 600], [120, 600]]).addSize([0, 0], []).build();
+            var mapBottom = googletag.sizeMapping().addSize([768, 0], [[336, 280], [300, 250]]).addSize([0, 0], [[300, 250], [320, 100]]).build();
+            var mapAnchor = googletag.sizeMapping().addSize([768, 0], [[728, 90]]).addSize([0, 0], [[320, 50]]).build();
+            var maps = { top: mapTop, infeed: mapInfeed, side: mapSide, bottom: mapBottom, anchor: mapAnchor };
+
+            pubads.addEventListener('slotRenderEnded', function (event) {
+                var slotEl = document.getElementById(event.slot.getSlotElementId());
+                if (!slotEl) return;
+                var box = slotEl.closest('.ad-box, .ad-anchor');
+
+                if (event.isEmpty) {
+                    slotEl.style.display = 'none';
+                    if (box) {
+                        box.style.display = 'none';
+                        if (box.classList.contains('ad-anchor')) {
+                            document.body.style.paddingBottom = '12px';
+                        }
+                    }
+                } else {
+                    slotEl.style.display = 'flex';
+                    slotEl.style.height = 'auto';
+                    if (box) {
+                        box.style.display = box.classList.contains('ad-anchor') ? 'flex' : 'block';
+                        box.style.height = 'auto';
+                        if (box.classList.contains('ad-anchor')) {
+                            document.body.style.paddingBottom = '76px';
+                        }
+                    }
+                }
+            });
+
+            var els = [].slice.call(document.querySelectorAll('.ad[data-pos]'));
+            els.forEach(function (el, i) {
+                var pos = el.dataset.pos || 'bottom';
+                var u = U[pos] || U.bottom;
+                el.id = 'div-gpt-ad-w' + i;
+                var slot = googletag.defineSlot(u.p, u.s, el.id);
+                if (slot) {
+                    if (maps[pos]) slot.defineSizeMapping(maps[pos]);
+                    slot.setTargeting('pos', pos);
+                    slot.addService(pubads);
+                }
+            });
+            pubads.enableLazyLoad({ fetchMarginPercent: 200, renderMarginPercent: 100, mobileScaling: 2.0 });
+            pubads.collapseEmptyDivs(true);
+            pubads.enableSingleRequest();
+            googletag.enableServices();
+            els.forEach(function (el) { googletag.display(el.id); });
+        });
+    </script>
 
     {% if active %}
     <script>
         (function () {
-            const expiresAt = {{ expires_at | int }};
             const timerEl = document.getElementById('countdownTimer');
+            const expiresAt = Number(timerEl ? timerEl.dataset.expires : 0) || 0;
             const playerBox = document.getElementById('playerBox');
 
             function pad(n) { return String(n).padStart(2, '0'); }
@@ -111,7 +338,7 @@
                     if (badge) badge.remove();
                     if (timerEl) timerEl.textContent = '00:00:00';
                     if (playerBox) {
-                        playerBox.innerHTML = '<div class="ended-msg">انتهى البث المباشر</div>';
+                        playerBox.innerHTML = '<div class="ended-msg"><div>انتهى البث المباشر</div><a class="ended-btn" href="/">تصفح الموقع الرئيسي</a></div>';
                     }
                     clearInterval(interval);
                     return;
