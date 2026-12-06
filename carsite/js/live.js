@@ -14,6 +14,17 @@ function getWatchToken() {
     return new URLSearchParams(window.location.search).get("watch") || "";
 }
 
+function withAutoplay(rawUrl) {
+    try {
+        const u = new URL(rawUrl, window.location.origin);
+        if (!u.searchParams.has("autoplay")) u.searchParams.set("autoplay", "1");
+        if (!u.searchParams.has("playsinline")) u.searchParams.set("playsinline", "1");
+        return u.toString();
+    } catch (e) {
+        return rawUrl + (rawUrl.includes("?") ? "&" : "?") + "autoplay=1&playsinline=1";
+    }
+}
+
 function toggleLiveFullscreen() {
     const wrap = document.getElementById("liveFrameWrap");
     if (!wrap) return;
@@ -74,23 +85,30 @@ async function checkLive() {
             if (curStreamUrl !== d.stream_url) {
                 curStreamUrl = d.stream_url;
                 const title = d.match_title || "البث المباشر";
-                box.innerHTML = `
-                    <div class="live-head">
-                        <div class="live-head-title">
-                            <span class="live-dot"></span>
-                            <h2 class="sec" style="margin:0;border:0;padding:0">${title}</h2>
+                const renderPlayer = () => {
+                    box.innerHTML = `
+                        <div class="live-head">
+                            <div class="live-head-title">
+                                <span class="live-dot"></span>
+                                <h2 class="sec" style="margin:0;border:0;padding:0">${title}</h2>
+                            </div>
+                            <div class="live-head-actions">
+                                <span class="live-countdown" id="liveCountdown">--:--:--</span>
+                                <button type="button" class="live-fs-btn" onclick="toggleLiveFullscreen()" title="تكبير الشاشة">⛶ تكبير الشاشة</button>
+                            </div>
                         </div>
-                        <div class="live-head-actions">
-                            <span class="live-countdown" id="liveCountdown">--:--:--</span>
-                            <button type="button" class="live-fs-btn" onclick="toggleLiveFullscreen()" title="تكبير الشاشة">⛶ تكبير الشاشة</button>
-                        </div>
-                    </div>
                     <div class="live-frame-wrap" id="liveFrameWrap">
-                        <iframe src="${encodeURI(d.stream_url)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${title}"></iframe>
+                        <iframe src="${encodeURI(withAutoplay(d.stream_url))}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="${title}"></iframe>
                     </div>`;
+                    box.classList.add("on");
+                    startLiveCountdown(Number(d.expires_at || 0));
+                };
+
+                renderPlayer();
+            } else {
+                box.classList.add("on");
+                startLiveCountdown(Number(d.expires_at || 0));
             }
-            box.classList.add("on");
-            startLiveCountdown(Number(d.expires_at || 0));
             return;
         }
     } catch (e) {

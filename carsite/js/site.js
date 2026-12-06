@@ -8,7 +8,7 @@ function head() {
 function foot() {
     return `
     <div class="wrap">
-        <div class="ad-row">${Array(3).fill(ad("bottom")).join("")}</div>
+        <div class="ad-row">${Array(6).fill(ad("bottom")).join("")}</div>
     </div>
     <footer>
         <div class="wrap">

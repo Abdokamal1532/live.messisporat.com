@@ -1,16 +1,24 @@
-// إعدادات Google Ad Manager (AdX) الاحترافية: /23212078890/live_top_banner
+// إعدادات Google Ad Manager (AdX) الاحترافية — وحدات متنوعة بدون تكرار + Rewarded Ad رسمي
 const NET = "/23212078890/";
-const AD_UNIT = NET + "live_top_banner";
 
-const UNITS = {
-    top:    { path: AD_UNIT, sizes: [[970, 90], [728, 90], [320, 100], [320, 50]] },
-    infeed: { path: AD_UNIT, sizes: [[728, 90], [336, 280], [300, 250], [320, 100]] },
-    side:   { path: AD_UNIT, sizes: [[160, 600], [120, 600]] },
-    bottom: { path: AD_UNIT, sizes: [[336, 280], [300, 250], [320, 100]] },
-    anchor: { path: AD_UNIT, sizes: [[728, 90], [320, 50]] }
+const UNIT_POOLS = {
+    top:    [NET + "live_top_banner"],
+    infeed: [NET + "M1", NET + "m2"],
+    side:   [NET + "s-1", NET + "s-2", NET + "s-3"],
+    bottom: [NET + "M1", NET + "m2", NET + "m3", NET + "s-1", NET + "s-2", NET + "s-3"],
+    anchor: [NET + "live_top_banner"]
+};
+
+const UNIT_SIZES = {
+    top:    [[970, 90], [728, 90], [320, 100], [320, 50]],
+    infeed: [[728, 90], [336, 280], [300, 250], [320, 100]],
+    side:   [[160, 600], [120, 600], [300, 250]],
+    bottom: [[336, 280], [300, 250], [320, 100]],
+    anchor: [[728, 90], [320, 50]]
 };
 
 let adsInitialized = false;
+let rewardedTriggered = false;
 
 window.googletag = window.googletag || { cmd: [] };
 (function () {
@@ -58,6 +66,7 @@ function initAds() {
             .build();
 
         const mappings = { top: mapTop, infeed: mapInfeed, side: mapSide, bottom: mapBottom, anchor: mapAnchor };
+        const poolCounters = { top: 0, infeed: 0, side: 0, bottom: 0, anchor: 0 };
 
         pubads.addEventListener("slotRenderEnded", function (event) {
             const slotEl = document.getElementById(event.slot.getSlotElementId());
@@ -87,9 +96,14 @@ function initAds() {
 
         els.forEach((el, i) => {
             const pos = el.dataset.pos || "bottom";
-            const u = UNITS[pos] || UNITS.bottom;
+            const pool = UNIT_POOLS[pos] || UNIT_POOLS.bottom;
+            const idx = poolCounters[pos] || 0;
+            poolCounters[pos] = idx + 1;
+            const unitPath = pool[idx % pool.length];
+            const sizes = UNIT_SIZES[pos] || UNIT_SIZES.bottom;
+
             el.id = "div-gpt-ad-" + i;
-            const slot = googletag.defineSlot(u.path, u.sizes, el.id);
+            const slot = googletag.defineSlot(unitPath, sizes, el.id);
             if (slot) {
                 if (mappings[pos]) slot.defineSizeMapping(mappings[pos]);
                 slot.setTargeting("pos", pos);
@@ -107,5 +121,74 @@ function initAds() {
         googletag.enableServices();
 
         els.forEach(el => googletag.display(el.id));
+    });
+}
+
+// إعلان بمكافأة الرسمي من Google Ad Manager (/23212078890/GAd_Reward) قبل عرض البث
+function triggerRewardedAd(onComplete) {
+    if (rewardedTriggered) {
+        onComplete();
+        return;
+    }
+    rewardedTriggered = true;
+
+    let finished = false;
+    const finish = () => {
+        if (finished) return;
+        finished = true;
+        onComplete();
+    };
+
+    const fallbackTimer = setTimeout(finish, 4500);
+
+    googletag.cmd.push(function () {
+        try {
+            const rewardedSlot = googletag.defineOutOfPageSlot(
+                NET + "GAd_Reward",
+                googletag.enums.OutOfPageFormat.REWARDED
+            );
+            if (!rewardedSlot) {
+                clearTimeout(fallbackTimer);
+                finish();
+                return;
+            }
+
+            const pubads = googletag.pubads();
+            rewardedSlot.addService(pubads);
+
+            pubads.addEventListener("rewardedSlotReady", function (event) {
+                clearTimeout(fallbackTimer);
+                try {
+                    event.makeRewardedVisible();
+                } catch (e) {
+                    finish();
+                }
+            });
+
+            pubads.addEventListener("rewardedSlotClosed", function () {
+                clearTimeout(fallbackTimer);
+                googletag.destroySlots([rewardedSlot]);
+                finish();
+            });
+
+            pubads.addEventListener("rewardedSlotGranted", function () {
+                clearTimeout(fallbackTimer);
+                finish();
+            });
+
+            pubads.addEventListener("slotRenderEnded", function (event) {
+                if (event.slot === rewardedSlot && event.isEmpty) {
+                    clearTimeout(fallbackTimer);
+                    googletag.destroySlots([rewardedSlot]);
+                    finish();
+                }
+            });
+
+            googletag.enableServices();
+            googletag.display(rewardedSlot);
+        } catch (e) {
+            clearTimeout(fallbackTimer);
+            finish();
+        }
     });
 }
